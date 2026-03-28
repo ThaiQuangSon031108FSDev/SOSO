@@ -1,0 +1,67 @@
+@{ ViewData["Title"] = "Báo Lỗi Bằng QR"; }
+
+<div class="row mb-5">
+    <div class="col-12 text-center text-danger">
+        <h2><i class="bi bi-tools"></i> Khai Báo Bảo Trì / Hỏng</h2>
+        <p class="text-muted">Quét mã QR dán trên thân máy để gửi cảnh báo lỗi về Ban quản lý hạ tầng.</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-5 text-center">
+        <!-- Khu vực mô tả (tùy chọn) trước khi quét -->
+        <textarea id="issueDesc" class="form-control mb-3" rows="3" placeholder="Nhập mô tả lỗi (Vd: Màn hình không lên, Quạt kêu to... Mặc định bỏ qua nếu không rõ)."></textarea>
+
+        <div id="reader" style="width: 100%; max-width: 500px; margin: auto;" class="border rounded bg-light"></div>
+        <div id="result-box" class="mt-4 p-3 border rounded fw-bold fs-5" style="display: none;"></div>
+        <button id="resume-btn" onclick="resumeScanner()" class="btn btn-outline-danger mt-3" style="display: none;">Quét Lại Thiết Bị Khác</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <script>
+        let html5QrcodeScanner;
+
+        function onScanSuccess(decodedText, decodedResult) {
+            if (html5QrcodeScanner) html5QrcodeScanner.pause(true);
+
+            let descText = document.getElementById('issueDesc').value;
+
+            document.getElementById('result-box').style.display = 'block';
+            document.getElementById('result-box').className = 'mt-3 alert alert-warning';
+            document.getElementById('result-box').innerHTML = "Đang gửi báo cáo hỏng môn cho máy " + decodedText + "...";
+            
+            fetch('/AssetUsage/ProcessDamageReport', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ AssetCode: decodedText, Description: descText })
+            })
+            .then(res => res.json())
+            .then(data => {
+                let box = document.getElementById('result-box');
+                if (data.success) {
+                    box.className = 'mt-3 alert alert-success fw-bold';
+                    box.innerHTML = "✅ " + data.message;
+                    document.getElementById('issueDesc').value = ""; // Xóa input
+                } else {
+                    box.className = 'mt-3 alert alert-danger fw-bold';
+                    box.innerHTML = "❌ Lỗi: " + data.message;
+                }
+                document.getElementById('resume-btn').style.display = 'inline-block';
+            }).catch(err => alert("Mất mạng!"));
+        }
+
+        function resumeScanner() {
+            document.getElementById('result-box').style.display = 'none';
+            document.getElementById('resume-btn').style.display = 'none';
+            if (html5QrcodeScanner) html5QrcodeScanner.resume();
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
+            html5QrcodeScanner.render(onScanSuccess, (e)=>{});
+        });
+    </script>
+}

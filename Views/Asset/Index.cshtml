@@ -1,0 +1,78 @@
+@model IEnumerable<InfraManager.Models.Asset>
+@{ ViewData["Title"] = "Quản Lý Thiết Bị"; }
+
+<h2 style="color: #F26F21"><i class="bi bi-pc-display-horizontal"></i> Danh Sách Hạ Tầng Thiết Bị</h2>
+<p>
+    <a asp-action="Create" class="btn btn-fpt btn-sm"><i class="bi bi-plus-circle"></i> Thêm Mới</a>
+</p>
+
+<!-- Form Tìm Kiếm Chuẩn Rubric -->
+<form asp-controller="Asset" asp-action="Index" method="get" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <input type="text" name="searchString" class="form-control" placeholder="Tìm theo Mã hoặc Tên máy..." />
+    </div>
+    <div class="col-md-3">
+        <select name="statusFilter" class="form-select">
+            <option value="">-- Lọc theo Trạng thái --</option>
+            <option value="SanSang">Sẵn Sàng</option>
+            <option value="DangSuDung">Đang Sử Dụng</option>
+            <option value="BaoTri">Đang Bảo Trì</option>
+            <option value="Hong">Đã Hỏng</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-secondary"><i class="bi bi-search"></i> Lọc</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover table-bordered shadow-sm bg-white" style="min-width: 800px;">
+        <thead class="table-dark">
+            <tr>
+                <th>Mã Định Danh (QR)</th>
+                <th>Tên / Model</th>
+                <th>Loại</th>
+                <th>Phòng Ban</th>
+                <th>Tình Trạng</th>
+                <th>Hành Động</th>
+            </tr>
+        </thead>
+        <tbody>
+    @foreach (var item in Model) {
+            <tr>
+                <td class="fw-bold text-primary">@item.AssetCode</td>
+                <td>@item.Name</td>
+                <td>@item.Category</td>
+                <td>@item.Location</td>
+                <td>
+                    @if(item.Status == InfraManager.Models.AssetStatus.SanSang) { <span class="badge bg-success">Sẵn Sàng</span> }
+                    else if(item.Status == InfraManager.Models.AssetStatus.DangSuDung) { <span class="badge bg-warning text-dark">Đang Xài</span> }
+                    else if(item.Status == InfraManager.Models.AssetStatus.BaoTri) { <span class="badge bg-secondary">Bảo trì</span> }
+                    else { <span class="badge bg-danger">Hỏng</span> }
+                </td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white"><i class="bi bi-qr-code"></i></a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning"><i class="bi bi-pencil-square"></i></a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger"><i class="bi bi-trash-fill"></i></a>
+                    </div>
+                </td>
+            </tr>
+    }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Hiệu ứng GSAP: bảng danh sách thiết bị (table) sẽ từ từ rõ lên (fade in) từ độ mờ 0 -> 1 trong 1 giây.
+            gsap.from("table", {
+                duration: 1.5,
+                opacity: 0,
+                y: 20,
+                ease: "power2.out"
+            });
+        });
+    </script>
+}

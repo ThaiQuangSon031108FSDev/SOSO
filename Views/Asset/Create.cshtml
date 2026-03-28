@@ -1,0 +1,40 @@
+@model InfraManager.Models.Asset
+@{
+    ViewData["Title"] = "Thêm Mới Thiết Bị";
+}
+
+<h2>Thêm Mới Thiết Bị (Tự sinh AssetCode)</h2>
+<hr />
+<div class="row mt-4">
+    <div class="col-md-6 border rounded p-4 shadow-sm bg-white">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Name" class="control-label fw-bold">Tên Thiết Bị</label>
+                <input asp-for="Name" class="form-control" placeholder="VD: Màn hình Dell 24 inch" required />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Category" class="control-label fw-bold">Loại</label>
+                <input asp-for="Category" class="form-control" placeholder="VD: Màn hình" required />
+                <span asp-validation-for="Category" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-4">
+                <label asp-for="Location" class="control-label fw-bold">Vị Trí</label>
+                <input asp-for="Location" class="form-control" placeholder="VD: Phòng Lab 202" required />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-fpt w-100 py-2">Lưu Nhập Kho & Sinh QR</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,150 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FPT InfraManager</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        /* FPT Styling Override */
+        body { 
+            background-color: transparent !important; /* Để thấy Vanta Layer */
+            color: #333;
+        }
+        #vanta-bg {
+            position: fixed;
+            z-index: -1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .bg-fpt { background-color: #F26F21 !important; }
+        .btn-fpt { background-color: #F26F21; color: white; border: none; }
+        .btn-fpt:hover { background-color: #D35400; color: white; }
+        .navbar-fpt .navbar-brand, .navbar-fpt .nav-link { color: white !important; }
+        
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85) !important;
+            backdrop-filter: blur(10px) !important;
+            -webkit-backdrop-filter: blur(10px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.4) !important;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 12px;
+        }
+        .glass-card:hover {
+            box-shadow: 0 8px 24px rgba(242, 111, 33, 0.25);
+            transform: translateY(-5px);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <div id="vanta-bg"></div>
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-fpt bg-fpt border-bottom box-shadow mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand font-weight-bold" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-buildings-fill"></i> FPT InfraManager</a>
+                <button class="navbar-toggler text-white" style="border-color: rgba(255,255,255,0.5);" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavMobile" aria-controls="navbarNavMobile" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between" id="navbarNavMobile" style="z-index: 1000;">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">Dashboard</a>
+                            </li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Asset" asp-action="Index">DS Thiết Bị</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Asset" asp-action="Create">Thêm Mới</a>
+                                </li>
+                            }
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="AssetUsage" asp-action="ScanQR"> Check-in/out</a>
+                            </li>
+                            <li class="nav-item bg-danger rounded ms-2">
+                                <a class="nav-link" asp-controller="AssetUsage" asp-action="ReportDamage"><i class="bi bi-tools"></i> Báo Hỏng QR</a>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link fw-bold"><i class="bi bi-person-circle"></i> Xin chào, @User.Identity.Name!</span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white bg-dark rounded px-3" asp-controller="Account" asp-action="Logout">Đăng xuất</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link bg-dark rounded px-3" asp-controller="Account" asp-action="Login">👤 Đăng Nhập</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container glass-panel">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted mt-5 py-3 glass-panel text-center">
+        <div class="container font-weight-bold">
+            &copy; 2026 - Hạ tầng AI Vanta.js & GSAP - FPT Education
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <!-- Vanta.js & Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            VANTA.NET({
+              el: "#vanta-bg",
+              mouseControls: true,
+              touchControls: true,
+              gyroControls: false,
+              minHeight: 200.00,
+              minWidth: 200.00,
+              scale: 1.00,
+              scaleMobile: 1.00,
+              color: 0xf26f21, // FPT Orange
+              backgroundColor: 0xf5f6fa, // Light grey background
+              points: 12.00,
+              maxDistance: 22.00,
+              spacing: 18.00
+            });
+            // Áp dụng animation sương sương cho nội dung trang
+            gsap.from(".glass-panel", { opacity: 0, duration: 0.8, y: 20, ease: "power2.out" });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

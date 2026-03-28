@@ -1,0 +1,90 @@
+@{
+    ViewData["Title"] = "Quét Mã Nhận/Trả";
+}
+
+<div class="row mb-5">
+    <div class="col-12 text-center">
+        <h2 style="color: #F26F21">Check-in / Check-out Thiết Bị</h2>
+        <p class="text-muted">Đưa mã QR vào khung ngắm để xác nhận.</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <!-- Khu vực quét -->
+        <input type="text" id="newLocationParams" class="form-control mb-3 border-danger" placeholder="Nhập mã phòng bạn đang đứng (Vd: Lab 202) để ghi đè vị trí, bỏ trống nếu chỉ check-in/out tại chỗ cũ" />
+        <div id="reader" style="width: 100%; max-width: 500px; margin: auto;" class="border rounded shadow-sm"></div>
+        
+        <div id="result-box" class="mt-4 p-3 border rounded fw-bold fs-5" style="display: none;"></div>
+        
+        <button id="resume-btn" onclick="resumeScanner()" class="btn btn-primary mt-3" style="display: none;">Quét Lại</button>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Import html5-qrcode -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <script>
+        let html5QrcodeScanner;
+
+        function onScanSuccess(decodedText, decodedResult) {
+            // Tắt scan tạm để chống spam
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.pause(true);
+            }
+
+            // Hiển thị loading
+            document.getElementById('result-box').style.display = 'block';
+            document.getElementById('result-box').className = 'mt-4 p-3 border rounded fw-bold fs-5 alert alert-info';
+            document.getElementById('result-box').innerHTML = "Đang xử lý thiết bị " + decodedText + "...";
+            
+            let locText = document.getElementById('newLocationParams').value;
+
+            // Gửi qua Fetch API (AJAX)
+            fetch('/AssetUsage/ProcessScan', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ AssetCode: decodedText, NewLocation: locText })
+            })
+            .then(response => response.json())
+            .then(data => {
+                let box = document.getElementById('result-box');
+                if (data.success) {
+                    box.className = 'mt-4 p-3 border rounded fw-bold fs-5 alert alert-success';
+                    box.innerHTML = "✅ " + data.message;
+                } else {
+                    box.className = 'mt-4 p-3 border rounded fw-bold fs-5 alert alert-danger';
+                    box.innerHTML = "❌ Lỗi: " + data.message;
+                }
+                document.getElementById('resume-btn').style.display = 'inline-block';
+            })
+            .catch(err => {
+                alert("Lỗi kết nối mạng: " + err);
+                document.getElementById('resume-btn').style.display = 'inline-block';
+            });
+        }
+
+        function onScanFailure(error) {
+            // Không làm gì để nó liên tục tìm kiếm
+        }
+
+        function resumeScanner() {
+            document.getElementById('result-box').style.display = 'none';
+            document.getElementById('resume-btn').style.display = 'none';
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.resume();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            html5QrcodeScanner = new Html5QrcodeScanner(
+                "reader",
+                { fps: 10, qrbox: {width: 250, height: 250} },
+                /* verbose= */ false);
+            html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        });
+    </script>
+}

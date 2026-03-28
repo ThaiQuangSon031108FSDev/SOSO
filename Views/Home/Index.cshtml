@@ -1,0 +1,71 @@
+﻿@{
+    ViewData["Title"] = "Dashboard Thống Kê";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-4 font-weight-bold text-uppercase" style="color: #F26F21;">Dashboard Hạ Tầng</h1>
+    <p class="text-muted">Quản lý không gian thiết bị FPT Polytechnic</p>
+</div>
+
+<div class="row text-center mb-4 card-container">
+    <div class="col-md-4 mb-3">
+        <div class="card glass-card border-0 pb-3">
+            <div class="card-body">
+                <div class="display-4 mb-2" style="color:#6c757d;"><i class="bi bi-box-seam-fill"></i></div>
+                <h5 class="card-title text-muted fw-bold">Tổng Thiết Bị</h5>
+                <h1 class="text-primary display-4 fw-bolder">@ViewBag.TotalCount</h1>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card glass-card border-0 pb-3">
+            <div class="card-body">
+                <div class="display-4 mb-2 text-success"><i class="bi bi-check-circle-fill"></i></div>
+                <h5 class="card-title text-muted fw-bold">Đang Sử Dụng</h5>
+                <h1 class="text-success display-4 fw-bolder">@ViewBag.InUseCount</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card glass-card border-0 pb-3">
+            <div class="card-body">
+                <div class="display-4 mb-2 text-danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                <h5 class="card-title text-muted fw-bold">Bị Hỏng</h5>
+                <h1 class="text-danger display-4 fw-bolder">@ViewBag.BrokenCount</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-5">
+    <a asp-action="ExportExcel" asp-controller="Home" class="btn btn-fpt btn-lg px-5 py-3 rounded-pill shadow-lg GSAP-btn">
+        <i class="bi bi-file-earmark-excel"></i> Xuất Báo Cáo Excel
+    </a>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Hiệu ứng GSAP cho 3 thẻ Card
+            gsap.from(".glass-card", {
+                duration: 1, 
+                opacity: 0, 
+                y: 50, 
+                stagger: 0.2, 
+                ease: "back.out(1.7)",
+                delay: 0.2
+            });
+
+            // Bounce effect nhẹ cho nút bấm
+            gsap.from(".GSAP-btn", {
+                duration: 1,
+                opacity: 0,
+                scale: 0.5,
+                delay: 0.8,
+                ease: "elastic.out(1, 0.3)"
+            });
+        });
+    </script>
+}

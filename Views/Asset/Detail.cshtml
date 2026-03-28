@@ -1,0 +1,31 @@
+@model InfraManager.Models.Asset
+@{
+    ViewData["Title"] = "Chi Tiết Mã Phân Bổ";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center">
+        <h2 class="mb-4">Thông Tin Nhập Kho Thành Công</h2>
+        <div class="card shadow border-0">
+            <div class="card-body">
+                <h4 class="text-success fw-bold">@Model.AssetCode</h4>
+                <hr />
+                <p><strong>Tên thiết bị:</strong> @Model.Name</p>
+                <p><strong>Danh mục:</strong> @Model.Category</p>
+                <p><strong>Vị trí:</strong> @Model.Location</p>
+                
+                @if (ViewBag.QRCode != null)
+                {
+                    <div class="mt-4 border p-3 bg-light rounded d-inline-block">
+                        <img src="@ViewBag.QRCode" alt="QR Code cho @Model.AssetCode" style="width: 250px; height: 250px;"/>
+                        <p class="text-muted mt-2 small">Quét mã này bằng chức năng Check-in</p>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="mt-4">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về Dashboard</a>
+            <a asp-action="Create" class="btn btn-fpt ms-2">Nhập Thêm Mã Khác</a>
+        </div>
+    </div>
+</div>

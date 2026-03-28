@@ -1,0 +1,24 @@
+@model InfraManager.Models.Asset
+@{ ViewData["Title"] = "Xác nhận Thanh Lý/Xóa"; }
+
+<h2 class="text-danger">Cảnh Báo: BẠN ĐANG TIẾN HÀNH XÓA (THANH LÝ)</h2>
+<h3>Xóa máy tính/thiết bị này ra khỏi kho?</h3>
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Mã TS (QR Code)</dt>
+        <dd class="col-sm-9 fw-bold">@Model.AssetCode</dd>
+        
+        <dt class="col-sm-3">Tên</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">Tình Trạng</dt>
+        <dd class="col-sm-9">@Model.Status</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Xóa Thiết Bị (Thanh Lý)</button>
+        <a asp-action="Index" class="btn btn-outline-dark ml-2">Quay Lại</a>
+    </form>
+</div>
